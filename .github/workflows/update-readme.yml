@@ -1,0 +1,36 @@
+name: Update README TODOs
+
+on:
+  workflow_dispatch:
+
+jobs:
+  update-readme:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout dev
+        uses: actions/checkout@v4
+        with:
+          ref: dev
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Fetch main
+        run: git fetch --no-tags origin main:refs/remotes/origin/main
+
+      - name: Update README TODO section
+        run: python3 update_readme_todos.py
+
+      - name: Show README diff
+        run: git diff -- README.md
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -f .github/workflows/update-readme.yml update_readme_todos.py
+          git add README.md
+          git commit -m "docs: update TODO list from dev implementation"
+          git push origin dev
